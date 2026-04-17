@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game kéo thả Luyện từ và câu lớp 2</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(to bottom, #e0f2fe, #ffffff, #ecfdf5);
+      color: #1f2937;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .topbar {
+      background: rgba(255,255,255,0.9);
+      border-radius: 24px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 30px;
+    }
+    .topbar p {
+      margin: 6px 0 0;
+      color: #64748b;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+    .panel {
+      background: #fff;
+      border-radius: 28px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      padding: 20px;
+    }
+    .panel h2, .panel h3, .panel h4 {
+      margin-top: 0;
+    }
+    .progress-wrap {
+      margin: 16px 0;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 14px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(to right, #60a5fa, #34d399);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .score-box {
+      background: #ecfdf5;
+      border-radius: 20px;
+      padding: 14px;
+      margin: 18px 0;
+    }
+    .lesson-btn {
+      width: 100%;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      border-radius: 18px;
+      padding: 14px;
+      text-align: left;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 16px;
+    }
+    .lesson-btn:hover { background: #f8fafc; }
+    .lesson-btn.active {
+      border-color: #60a5fa;
+      background: #eff6ff;
+    }
+    .instruction {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 14px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      cursor: grab;
+      user-select: none;
+      font-weight: bold;
+    }
+    .chip.used {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .dropzone {
+      min-height: 84px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 18px;
+      background: #f8fafc;
+      padding: 12px;
+      transition: 0.2s;
+    }
+    .dropzone.success {
+      border-color: #4ade80;
+      background: #f0fdf4;
+    }
+    .dropzone.error {
+      border-color: #f87171;
+      background: #fef2f2;
+    }
+    .drop-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 56px;
+      align-items: center;
+    }
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    .slot {
+      min-height: 84px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .question-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 24px;
+    }
+    .blank {
+      min-width: 100px;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+    }
+    .punct {
+      width: 56px;
+      height: 56px;
+      font-size: 28px;
+      justify-content: center;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    button.main-btn, button.sub-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button.main-btn {
+      background: #2563eb;
+      color: #fff;
+    }
+    button.main-btn:disabled {
+      background: #93c5fd;
+      cursor: not-allowed;
+    }
+    button.sub-btn {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+    }
+    .result {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      font-weight: bold;
+    }
+    .result.ok {
+      background: #f0fdf4;
+      color: #166534;
+    }
+    .result.bad {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+    .footer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid #e5e7eb;
+      margin-top: 20px;
+      padding-top: 16px;
+      flex-wrap: wrap;
+    }
+    .small {
+      color: #64748b;
+      font-size: 14px;
+    }
+    .check {
+      color: #16a34a;
+      font-weight: bold;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .slot-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .slot-grid { grid-template-columns: repeat(2, 1fr); }
+      .topbar h1 { font-size: 24px; }
+      .question-row { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>🌈 Game kéo thả Luyện từ và câu lớp 2</h1>
+        <p>Dùng 1 file HTML duy nhất, đưa lên GitHub Pages là chạy được ngay.</p>
+      </div>
+      <button class="sub-btn" id="audioToggle">🔊 Âm thanh: Bật</button>
+    </div>
+
+    <div class="layout">
+      <div class="panel">
+        <h2>⭐ Danh sách bài</h2>
+        <div class="progress-wrap">
+          <div class="small" id="progressText">Tiến độ</div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div class="score-box">
+          <div>🏆 Đã hoàn thành đúng</div>
+          <div style="font-size: 28px; font-weight: bold; margin-top: 8px;" id="doneCount">0/5</div>
+        </div>
+        <div id="lessonList"></div>
+      </div>
+
+      <div class="panel">
+        <div id="lessonContent"></div>
+        <div class="footer-nav">
+          <button class="sub-btn" id="prevBtn">Bài trước</button>
+          <button class="main-btn" id="nextBtn">Bài tiếp theo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const lessons = [
+      {
+        id: 1,
+        title: 'Bài 1: Phân loại từ',
+        icon: '📚',
+        instruction: 'Kéo các từ vào đúng nhóm Danh từ hoặc Động từ.',
+        mode: 'categorize',
+        categories: [
+          { id: 'danh-tu', label: 'Danh từ' },
+          { id: 'dong-tu', label: 'Động từ' }
+        ],
+        items: [
+          { id: 'chay', label: 'chạy', correct: 'dong-tu', emoji: '🏃' },
+          { id: 'cai-ban', label: 'cái bàn', correct: 'danh-tu', emoji: '🪑' },
+          { id: 'hoc-sinh', label: 'học sinh', correct: 'danh-tu', emoji: '🧒' },
+          { id: 'an', label: 'ăn', correct: 'dong-tu', emoji: '🍚' },
+          { id: 'con-meo', label: 'con mèo', correct: 'danh-tu', emoji: '🐱' },
+          { id: 'viet', label: 'viết', correct: 'dong-tu', emoji: '✍️' },
+          { id: 'cay-but', label: 'cây bút', correct: 'danh-tu', emoji: '🖊️' },
+          { id: 'nhay', label: 'nhảy', correct: 'dong-tu', emoji: '🦘' }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Bài 2: Sắp xếp thành câu',
+        icon: '🧩',
+        instruction: 'Kéo các từ vào các ô theo thứ tự để tạo thành câu đúng.',
+        mode: 'sequence',
+        answer: ['Em', 'đang', 'chơi', 'bóng', 'ở', 'sân'],
+        wordBank: ['sân', 'đang', 'Em', 'ở', 'bóng', 'chơi']
+      },
+      {
+        id: 3,
+        title: 'Bài 3: Điền từ thích hợp',
+        icon: '✏️',
+        instruction: 'Kéo từ đúng vào chỗ trống.',
+        mode: 'fill',
+        questions: [
+          { id: 'q1', textBefore: 'Con mèo đang', textAfter: '.', subjectEmoji: '🐱', options: ['ngủ', 'bay', 'bơi'], correct: 'ngủ' },
+          { id: 'q2', textBefore: 'Em bé', textAfter: 'sữa.', subjectEmoji: '🍼', options: ['uống', 'chạy', 'nhảy'], correct: 'uống' }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Bài 4: Chọn từ chỉ đặc điểm',
+        icon: '🍎',
+        instruction: 'Kéo từ đúng cho mỗi sự vật.',
+        mode: 'match',
+        pairs: [
+          { id: 'p1', subject: 'Quả táo', emoji: '🍎', options: ['đỏ', 'chạy', 'hát'], correct: 'đỏ' },
+          { id: 'p2', subject: 'Con voi', emoji: '🐘', options: ['to', 'nhỏ', 'bay'], correct: 'to' }
+        ]
+      },
+      {
+        id: 5,
+        title: 'Bài 5: Dấu câu',
+        icon: '❓',
+        instruction: 'Kéo dấu câu thích hợp vào cuối câu.',
+        mode: 'punctuation',
+        questions: [
+          { id: 'd1', sentence: 'Bạn tên là gì', emoji: '🙋', correct: '?' },
+          { id: 'd2', sentence: 'Hôm nay trời đẹp quá', emoji: '🌞', correct: '!' },
+          { id: 'd3', sentence: 'Em đi học', emoji: '🎒', correct: '.' }
+        ],
+        options: ['?', '!', '.']
+      }
+    ];
+
+    let current = 0;
+    let audioEnabled = true;
+    const doneMap = {};
+    const state = {};
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function playTone(type) {
+      if (!audioEnabled) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      if (type === 'success') {
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.12);
+        osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.24);
+      } else {
+        osc.frequency.setValueAtTime(220, ctx.currentTime);
+        osc.frequency.setValueAtTime(180, ctx.currentTime + 0.12);
+      }
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+    }
+
+    function getLessonState(id) {
+      if (!state[id]) state[id] = {};
+      return state[id];
+    }
+
+    function renderSidebar() {
+      const lessonList = document.getElementById('lessonList');
+      const progressFill = document.getElementById('progressFill');
+      const progressText = document.getElementById('progressText');
+      const doneCount = document.getElementById('doneCount');
+      lessonList.innerHTML = '';
+      const completedCount = Object.values(doneMap).filter(Boolean).length;
+      doneCount.textContent = completedCount + '/' + lessons.length;
+      progressText.textContent = 'Tiến độ: ' + (current + 1) + '/' + lessons.length;
+      progressFill.style.width = ((current + 1) / lessons.length * 100) + '%';
+
+      lessons.forEach((lesson, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'lesson-btn' + (index === current ? ' active' : '');
+        btn.innerHTML = '<div><strong>' + lesson.icon + ' ' + escapeHtml(lesson.title) + '</strong></div>' +
+                        '<div class="small">Bài tập kéo thả ' + (doneMap[lesson.id] ? '<span class="check">✔</span>' : '') + '</div>';
+        btn.onclick = () => {
+          current = index;
+          renderAll();
+        };
+        lessonList.appendChild(btn);
+      });
+    }
+
+    function makeChip(label, id, emoji, disabled = false) {
+      return '<div class="chip' + (disabled ? ' used' : '') + '" ' +
+        (disabled ? '' : 'draggable="true" data-id="' + escapeHtml(id) + '"') + '>' +
+        '<span>' + (emoji || '') + '</span><span>' + escapeHtml(label) + '</span></div>';
+    }
+
+    function renderCategorize(lesson) {
+      const s = getLessonState(lesson.id);
+      if (!s.placements) s.placements = {};
+      const unplaced = lesson.items.filter(item => !s.placements[item.id]);
+      const done = Object.keys(s.placements).length === lesson.items.length;
+      const score = lesson.items.filter(item => s.placements[item.id] === item.correct).length;
+
+      let html = '';
+      html += '<h2>' + lesson.icon + ' ' + escapeHtml(lesson.title) + '</h2>';
+      html += '<div class="instruction">' + escapeHtml(lesson.instruction) + '</div>';
+      html += '<div class="card"><h3>Kho từ</h3><div class="chips">';
+      html += unplaced.length ? unplaced.map(item => makeChip(item.label, item.id, item.emoji)).join('') : '<div class="small">Đã kéo hết từ.</div>';
+      html += '</div></div>';
+      html += '<div class="grid-2">';
+
+      lesson.categories.forEach(cat => {
+        const items = lesson.items.filter(item => s.placements[item.id] === cat.id);
+        const allCorrect = items.length > 0 && items.every(item => item.correct === cat.id);
+        const hasWrong = items.some(item => item.correct !== cat.id);
+        const zoneClass = s.checked ? (hasWrong ? ' error' : (allCorrect ? ' success' : '')) : '';
+        html += '<div class="card">';
+        html += '<h3>' + escapeHtml(cat.label) + '</h3>';
+        html += '<div class="dropzone drop-category' + zoneClass + '" data-category="' + cat.id + '"><div class="drop-items">';
+        if (items.length) {
+          items.forEach(item => {
+            const correct = item.correct === cat.id;
+            const style = s.checked ? (correct ? 'background:#dcfce7;color:#166534;' : 'background:#fee2e2;color:#991b1b;') : 'background:#fff;';
+            html += '<div class="chip" style="cursor:default;' + style + '"><span>' + item.emoji + '</span><span>' + escapeHtml(item.label) + '</span></div>';
+          });
+        } else {
+          html += '<div class="small">Kéo từ vào đây</div>';
+        }
+        html += '</div></div></div>';
+      });
+      html += '</div>';
+
+      html += '<div class="actions">';
+      html += '<button class="main-btn" id="checkBtn" ' + (done ? '' : 'disabled') + '>Kiểm tra</button>';
+      html += '<button class="sub-btn" id="resetBtn">Làm lại</button>';
+      html += '</div>';
+      if (s.checked) {
+        const ok = score === lesson.items.length;
+        html += '<div class="result ' + (ok ? 'ok' : 'bad') + '">✨ Kết quả: ' + score + '/' + lesson.items.length + (ok ? '. Xuất sắc!' : '. Con xem lại một vài từ nhé.') + '</div>';
+      }
+      return html;
+    }
+
+    function renderSequence(lesson) {
+      const s = getLessonState(lesson.id);
+      if (!s.bank) s.bank = shuffle(lesson.wordBank);
+      if (!s.slots) s.slots = Array(lesson.answer.length).fill(null);
+      const done = s.slots.every(Boolean);
+      const ok = lesson.answer.every((w, i) => s.slots[i] === w);
+
+      let html = '<h2>' + lesson.icon + ' ' + escapeHtml(lesson.title) + '</h2>';
+      html += '<div class="instruction">' + escapeHtml(lesson.instruction) + '</div>';
+      html += '<div class="card"><h3>Từ để kéo</h3><div class="chips">';
+      html += s.bank.map(word => makeChip(word, word, '🔤', s.slots.includes(word))).join('');
+      html += '</div></div>';
+      html += '<div class="card"><h3>Sắp xếp câu</h3><div class="slot-grid">';
+      s.slots.forEach((word, index) => {
+        let cls = '';
+        if (s.checked && word) cls = word === lesson.answer[index] ? ' success' : ' error';
+        html += '<div class="dropzone slot drop-slot' + cls + '" data-index="' + index + '">' + (word ? escapeHtml(word) : '...') + '</div>';
+      });
+      html += '</div></div>';
+      html += '<div class="actions">';
+      html += '<button class="main-btn" id="checkBtn" ' + (done ? '' : 'disabled') + '>Kiểm tra</button>';
+      html += '<button class="sub-btn" id="resetBtn">Làm lại</button>';
+      html += '</div>';
+      if (s.checked) {
+        html += '<div class="result ' + (ok ? 'ok' : 'bad') + '">✨ ' + (ok ? 'Đúng rồi! Em đang chơi bóng ở sân.' : 'Chưa đúng. Câu đúng là: Em đang chơi bóng ở sân.') + '</div>';
+      }
+      return html;
+    }
+
+    function renderFill(lesson) {
+      const s = getLessonState(lesson.id);
+      if (!s.answers) s.answers = {};
+      if (!s.options) s.options = shuffle(lesson.questions.flatMap(q => q.options.map(opt => ({ qid: q.id, opt }))));
+      const done = lesson.questions.every(q => s.answers[q.id]);
+      const score = lesson.questions.filter(q => s.answers[q.id] === q.correct).length;
+
+      let html = '<h2>' + lesson.icon + ' ' + escapeHtml(lesson.title) + '</h2>';
+      html += '<div class="instruction">' + escapeHtml(lesson.instruction) + '</div>';
+      html += '<div class="card"><h3>Kho từ</h3><div class="chips">';
+      html += s.options.map((item, idx) => {
+        const used = Object.values(s.answers).includes(item.opt);
+        const id = 'fill|' + item.qid + '|' + item.opt + '|' + idx;
+        return makeChip(item.opt, id, '', used);
+      }).join('');
+      html += '</div></div>';
+
+      lesson.questions.forEach(q => {
+        const isCorrect = s.answers[q.id] === q.correct;
+        const cls = s.checked ? (isCorrect ? ' success' : (s.answers[q.id] ? ' error' : '')) : '';
+        html += '<div class="card"><div class="question-row">';
+        html += '<span>' + q.subjectEmoji + '</span>';
+        html += '<span>' + escapeHtml(q.textBefore) + '</span>';
+        html += '<div class="dropzone blank drop-fill' + cls + '" data-qid="' + q.id + '">' + (s.answers[q.id] ? escapeHtml(s.answers[q.id]) : '_____') + '</div>';
+        html += '<span>' + escapeHtml(q.textAfter) + '</span>';
+        if (s.checked) {
+          html += '<span class="small" style="font-weight:bold;color:' + (isCorrect ? '#16a34a' : '#dc2626') + '">' + (isCorrect ? 'Đúng' : 'Đáp án: ' + escapeHtml(q.correct)) + '</span>';
+        }
+        html += '</div></div>';
+      });
+
+      html += '<div class="actions">';
+      html += '<button class="main-btn" id="checkBtn" ' + (done ? '' : 'disabled') + '>Kiểm tra</button>';
+      html += '<button class="sub-btn" id="resetBtn">Làm lại</button>';
+      html += '</div>';
+      if (s.checked) {
+        const ok = score === lesson.questions.length;
+        html += '<div class="result ' + (ok ? 'ok' : 'bad') + '">✨ Kết quả: ' + score + '/' + lesson.questions.length + '</div>';
+      }
+      return html;
+    }
+
+    function renderMatch(lesson) {
+      const s = getLessonState(lesson.id);
+      if (!s.answers) s.answers = {};
+      if (!s.options) s.options = shuffle(lesson.pairs.flatMap(p => p.options.map(opt => ({ pid: p.id, opt }))));
+      const done = lesson.pairs.every(p => s.answers[p.id]);
+      const score = lesson.pairs.filter(p => s.answers[p.id] === p.correct).length;
+
+      let html = '<h2>' + lesson.icon + ' ' + escapeHtml(lesson.title) + '</h2>';
+      html += '<div class="instruction">' + escapeHtml(lesson.instruction) + '</div>';
+      html += '<div class="card"><h3>Các từ để kéo</h3><div class="chips">';
+      html += s.options.map((item, idx) => {
+        const used = Object.values(s.answers).includes(item.opt);
+        return makeChip(item.opt, 'match|' + item.pid + '|' + item.opt + '|' + idx, '', used);
+      }).join('');
+      html += '</div></div>';
+      html += '<div class="grid-2">';
+      lesson.pairs.forEach(pair => {
+        const isCorrect = s.answers[pair.id] === pair.correct;
+        const cls = s.checked ? (isCorrect ? ' success' : (s.answers[pair.id] ? ' error' : '')) : '';
+        html += '<div class="card">';
+        html += '<h3>' + pair.emoji + ' ' + escapeHtml(pair.subject) + '</h3>';
+        html += '<div class="dropzone blank drop-match' + cls + '" data-pid="' + pair.id + '">' + (s.answers[pair.id] ? escapeHtml(s.answers[pair.id]) : 'Kéo từ vào đây') + '</div>';
+        if (s.checked) {
+          html += '<div class="small" style="margin-top:10px;font-weight:bold;color:' + (isCorrect ? '#16a34a' : '#dc2626') + '">' + (isCorrect ? 'Đúng rồi!' : 'Đáp án đúng: ' + escapeHtml(pair.correct)) + '</div>';
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+      html += '<div class="actions">';
+      html += '<button class="main-btn" id="checkBtn" ' + (done ? '' : 'disabled') + '>Kiểm tra</button>';
+      html += '<button class="sub-btn" id="resetBtn">Làm lại</button>';
+      html += '</div>';
+      if (s.checked) {
+        const ok = score === lesson.pairs.length;
+        html += '<div class="result ' + (ok ? 'ok' : 'bad') + '">✨ Kết quả: ' + score + '/' + lesson.pairs.length + '</div>';
+      }
+      return html;
+    }
+
+    function renderPunctuation(lesson) {
+      const s = getLessonState(lesson.id);
+      if (!s.answers) s.answers = {};
+      const done = lesson.questions.every(q => s.answers[q.id]);
+      const score = lesson.questions.filter(q => s.answers[q.id] === q.correct).length;
+
+      let html = '<h2>' + lesson.icon + ' ' + escapeHtml(lesson.title) + '</h2>';
+      html += '<div class="instruction">' + escapeHtml(lesson.instruction) + '</div>';
+      html += '<div class="card"><h3>Dấu câu để kéo</h3><div class="chips">';
+      html += lesson.options.map(opt => '<div class="chip punct" draggable="true" data-id="punct|' + opt + '">' + escapeHtml(opt) + '</div>').join('');
+      html += '</div></div>';
+      lesson.questions.forEach(q => {
+        const isCorrect = s.answers[q.id] === q.correct;
+        const cls = s.checked ? (isCorrect ? ' success' : (s.answers[q.id] ? ' error' : '')) : '';
+        html += '<div class="card"><div class="question-row">';
+        html += '<span>' + q.emoji + '</span>';
+        html += '<span>' + escapeHtml(q.sentence) + '</span>';
+        html += '<div class="dropzone blank punct drop-punct' + cls + '" data-qid="' + q.id + '">' + (s.answers[q.id] ? escapeHtml(s.answers[q.id]) : '_') + '</div>';
+        if (s.checked) {
+          html += '<span class="small" style="font-weight:bold;color:' + (isCorrect ? '#16a34a' : '#dc2626') + '">' + (isCorrect ? 'Đúng' : 'Đáp án: ' + escapeHtml(q.correct)) + '</span>';
+        }
+        html += '</div></div>';
+      });
+      html += '<div class="actions">';
+      html += '<button class="main-btn" id="checkBtn" ' + (done ? '' : 'disabled') + '>Kiểm tra</button>';
+      html += '<button class="sub-btn" id="resetBtn">Làm lại</button>';
+      html += '</div>';
+      if (s.checked) {
+        const ok = score === lesson.questions.length;
+        html += '<div class="result ' + (ok ? 'ok' : 'bad') + '">✨ Kết quả: ' + score + '/' + lesson.questions.length + '</div>';
+      }
+      return html;
+    }
+
+    function renderLesson() {
+      const lesson = lessons[current];
+      const root = document.getElementById('lessonContent');
+      if (lesson.mode === 'categorize') root.innerHTML = renderCategorize(lesson);
+      if (lesson.mode === 'sequence') root.innerHTML = renderSequence(lesson);
+      if (lesson.mode === 'fill') root.innerHTML = renderFill(lesson);
+      if (lesson.mode === 'match') root.innerHTML = renderMatch(lesson);
+      if (lesson.mode === 'punctuation') root.innerHTML = renderPunctuation(lesson);
+      bindInteractions();
+    }
+
+    function resetLesson() {
+      state[lessons[current].id] = {};
+      renderAll();
+    }
+
+    function checkLesson() {
+      const lesson = lessons[current];
+      const s = getLessonState(lesson.id);
+      s.checked = true;
+      let ok = false;
+
+      if (lesson.mode === 'categorize') {
+        const score = lesson.items.filter(item => s.placements && s.placements[item.id] === item.correct).length;
+        ok = score === lesson.items.length;
+      }
+      if (lesson.mode === 'sequence') {
+        ok = lesson.answer.every((w, i) => s.slots && s.slots[i] === w);
+      }
+      if (lesson.mode === 'fill') {
+        ok = lesson.questions.every(q => s.answers && s.answers[q.id] === q.correct);
+      }
+      if (lesson.mode === 'match') {
+        ok = lesson.pairs.every(p => s.answers && s.answers[p.id] === p.correct);
+      }
+      if (lesson.mode === 'punctuation') {
+        ok = lesson.questions.every(q => s.answers && s.answers[q.id] === q.correct);
+      }
+
+      doneMap[lesson.id] = ok;
+      playTone(ok ? 'success' : 'error');
+      renderAll();
+    }
+
+    function onDragStart(e) {
+      const id = e.target.dataset.id;
+      if (!id) return;
+      e.dataTransfer.setData('text/plain', id);
+    }
+
+    function allowDrop(e) {
+      e.preventDefault();
+    }
+
+    function bindInteractions() {
+      const lesson = lessons[current];
+      const s = getLessonState(lesson.id);
+
+      document.querySelectorAll('[draggable="true"]').forEach(el => {
+        el.addEventListener('dragstart', onDragStart);
+      });
+
+      document.querySelectorAll('.drop-category').forEach(el => {
+        el.addEventListener('dragover', allowDrop);
+        el.addEventListener('drop', e => {
+          e.preventDefault();
+          const itemId = e.dataTransfer.getData('text/plain');
+          if (!itemId || itemId.includes('|')) return;
+          if (!s.placements) s.placements = {};
+          s.placements[itemId] = el.dataset.category;
+          s.checked = false;
+          renderLesson();
+        });
+      });
+
+      document.querySelectorAll('.drop-slot').forEach(el => {
+        el.addEventListener('dragover', allowDrop);
+        el.addEventListener('drop', e => {
+          e.preventDefault();
+          const word = e.dataTransfer.getData('text/plain');
+          if (!word || word.includes('|')) return;
+          if (!s.slots) s.slots = Array(lesson.answer.length).fill(null);
+          const oldIndex = s.slots.findIndex(v => v === word);
+          if (oldIndex !== -1) s.slots[oldIndex] = null;
+          s.slots[Number(el.dataset.index)] = word;
+          s.checked = false;
+          renderLesson();
+        });
+      });
+
+      document.querySelectorAll('.drop-fill').forEach(el => {
+        el.addEventListener('dragover', allowDrop);
+        el.addEventListener('drop', e => {
+          e.preventDefault();
+          const raw = e.dataTransfer.getData('text/plain');
+          if (!raw.startsWith('fill|')) return;
+          const parts = raw.split('|');
+          const opt = parts[2];
+          if (!s.answers) s.answers = {};
+          s.answers[el.dataset.qid] = opt;
+          s.checked = false;
+          renderLesson();
+        });
+      });
+
+      document.querySelectorAll('.drop-match').forEach(el => {
+        el.addEventListener('dragover', allowDrop);
+        el.addEventListener('drop', e => {
+          e.preventDefault();
+          const raw = e.dataTransfer.getData('text/plain');
+          if (!raw.startsWith('match|')) return;
+          const parts = raw.split('|');
+          const opt = parts[2];
+          if (!s.answers) s.answers = {};
+          s.answers[el.dataset.pid] = opt;
+          s.checked = false;
+          renderLesson();
+        });
+      });
+
+      document.querySelectorAll('.drop-punct').forEach(el => {
+        el.addEventListener('dragover', allowDrop);
+        el.addEventListener('drop', e => {
+          e.preventDefault();
+          const raw = e.dataTransfer.getData('text/plain');
+          if (!raw.startsWith('punct|')) return;
+          const opt = raw.split('|')[1];
+          if (!s.answers) s.answers = {};
+          s.answers[el.dataset.qid] = opt;
+          s.checked = false;
+          renderLesson();
+        });
+      });
+
+      const checkBtn = document.getElementById('checkBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      if (checkBtn) checkBtn.onclick = checkLesson;
+      if (resetBtn) resetBtn.onclick = resetLesson;
+
+      document.getElementById('prevBtn').disabled = current === 0;
+      document.getElementById('nextBtn').disabled = current === lessons.length - 1;
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderLesson();
+      document.getElementById('audioToggle').textContent = audioEnabled ? '🔊 Âm thanh: Bật' : '🔈 Âm thanh: Tắt';
+    }
+
+    document.getElementById('audioToggle').onclick = () => {
+      audioEnabled = !audioEnabled;
+      renderAll();
+    };
+
+    document.getElementById('prevBtn').onclick = () => {
+      if (current > 0) {
+        current--;
+        renderAll();
+      }
+    };
+
+    document.getElementById('nextBtn').onclick = () => {
+      if (current < lessons.length - 1) {
+        current++;
+        renderAll();
+      }
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
